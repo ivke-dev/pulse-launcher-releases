@@ -77,6 +77,31 @@ tr:hover td { background: rgba(255,255,255,.015); }
 .tabs button.on { color: var(--text); }
 .tabs button.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--grad); }
 .tabs .soon { font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--faint); margin-left: 6px; }
+.lay { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0f0f12; user-select: none; }
+.lay-top, .lay-bottom { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #0f0f12; }
+.lay-bottom .lay-zone { flex: 1; }
+.lay-logo { width: 26px; height: 26px; border-radius: 7px; background: #3d8bfd; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.lay-win { color: var(--muted); font-size: 12px; letter-spacing: 4px; }
+.lay-body { display: flex; gap: 8px; padding: 0 0 0 8px; height: 230px; }
+.lay-body.rail-left { flex-direction: row-reverse; padding: 0 8px 0 0; }
+.lay-main { flex: 1; background: #18181c; border: 1px solid #232327; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.lay-grid { flex: 1; border-radius: 6px; background: repeating-linear-gradient(90deg, #202024 0 60px, transparent 60px 72px); opacity: .7; }
+.lay-rail { width: 54px; background: #18181c; border: 1px solid #232327; border-radius: 10px; color: var(--muted); font-size: 11px; display: grid; place-items: center; writing-mode: vertical-rl; }
+.lay-zone { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 90px; padding: 4px 6px; border: 1px dashed #34343a; border-radius: 8px; transition: background .15s, border-color .15s; }
+.lay-zone.grow-end { margin-left: auto; justify-content: flex-end; }
+.lay-zone.center { justify-content: center; }
+.lay-zone.over { border-color: #3d8bfd; background: rgba(61,139,253,.08); }
+.lay-zone.no { border-color: rgba(248,113,113,.5); }
+.lay-chip { padding: 6px 11px; border-radius: 7px; background: #26262b; border: 1px solid #34343a; font-size: 12.5px; cursor: grab; white-space: nowrap; }
+.lay-chip.g-nav { background: #2a2a30; font-weight: 600; }
+.lay-chip.dragging { opacity: .4; }
+.upd-row .btn:disabled { opacity: .35; cursor: default; }
+.upd-help { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 10px; padding-left: 0; list-style: none; }
+.upd-help b { color: var(--text); }
+.upd-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.upd-row:last-child { border-bottom: none; }
+.upd-row .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.upd-row .chip:not(.ok):not(.ban) { background: var(--raise); color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start; }
 @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
 .form label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
@@ -192,6 +217,8 @@ tr:hover td { background: rgba(255,255,255,.015); }
       <button class="on" data-tab="users">Users</button>
       <button data-tab="themes">Themes</button>
       <button data-tab="levels">Levels</button>
+      <button data-tab="updates">Updates</button>
+      <button data-tab="layout">Layout</button>
     </nav>
 
     <!-- Points: give coins, redeem codes -->
@@ -259,6 +286,72 @@ tr:hover td { background: rgba(255,255,255,.015); }
           <h3>Posts</h3>
           <div id="newsList"><div class="empty">Loading…</div></div>
         </div>
+      </div>
+    </section>
+
+    <!-- Updates: which Pulse release players get -->
+    <section id="tab-updates" hidden>
+      <div class="grid2">
+        <div class="card form">
+          <h3>Push an update</h3>
+          <p class="upd-help">A release from GitHub reaches players only after you push it here.</p>
+          <ul class="upd-help">
+            <li><b>Mandatory</b>: installed on the loading screen. Pulse does not open without it.</li>
+            <li><b>Optional</b>: players see “Update available” and choose when.</li>
+            <li><b>Hold</b>: players are not told about it.</li>
+          </ul>
+          <label for="uMsg">Message to players (optional)</label>
+          <input type="text" id="uMsg" maxlength="500" placeholder="Fixes the download bug">
+          <div class="msg" id="uFormMsg"></div>
+        </div>
+        <div class="card">
+          <h3>Releases <button class="btn small" type="button" id="uReload" style="float:right">Refresh</button></h3>
+          <div id="uList"><div class="empty">Loading…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout: drag the launcher's buttons around -->
+    <section id="tab-layout" hidden>
+      <div class="card">
+        <h3>Launcher layout</h3>
+        <p class="upd-help">Drag a button to move it. Buttons in the top bar and the bottom bar can swap places between them.
+          Players get the new layout the next time Pulse starts (or within 15 minutes).</p>
+        <div class="lay" id="lay">
+          <div class="lay-top">
+            <span class="lay-logo">P</span>
+            <div class="lay-zone" data-zone="nav" data-group="nav" title="Tabs"></div>
+            <div class="lay-zone grow-end" data-zone="top" data-group="btn" title="Top bar, right"></div>
+            <span class="lay-win">— ▢ ✕</span>
+          </div>
+          <div class="lay-body" id="layBody">
+            <div class="lay-rail">Friends</div>
+            <div class="lay-main">
+              <div class="lay-zone grow-end" data-zone="libtools" data-group="lib" title="Library toolbar"></div>
+              <div class="lay-grid"></div>
+            </div>
+          </div>
+          <div class="lay-bottom">
+            <div class="lay-zone" data-zone="bottom-left" data-group="btn" title="Bottom bar, left"></div>
+            <div class="lay-zone center" data-zone="bottom-center" data-group="btn" title="Bottom bar, middle"></div>
+            <div class="lay-zone grow-end" data-zone="bottom-right" data-group="btn" title="Bottom bar, right"></div>
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:14px;align-items:center;flex-wrap:wrap">
+          <span class="upd-help" style="margin:0">Friends column:</span>
+          <button class="btn small" type="button" data-rail="left">Left</button>
+          <button class="btn small" type="button" data-rail="right">Right</button>
+          <span style="flex:1"></span>
+          <span class="form" style="display:contents"><input type="text" id="layNote" maxlength="120" placeholder="Note (optional)" style="width:220px"></span>
+          <button class="btn" type="button" id="layUndo">Discard changes</button>
+          <button class="btn" type="button" id="layDefault">Restore default</button>
+          <button class="btn primary" type="button" id="laySave">Save for everyone</button>
+        </div>
+        <div class="msg" id="layMsg"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>History</h3>
+        <div id="layHist"><div class="empty">Loading…</div></div>
       </div>
     </section>
 
@@ -870,13 +963,15 @@ let tab = 'users';
 function showTab(t) {
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels']) $('tab-' + id).hidden = id !== t;
+  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels', 'updates', 'layout']) $('tab-' + id).hidden = id !== t;
   try { localStorage.setItem('pulse_admin_tab', t); } catch (e) {}
   if (t === 'news') loadNews();
   if (t === 'points') { renderPoints(); loadGames().then(() => { codeKindUI(); loadCodes(); }); }
   if (t === 'games') loadGames();
   if (t === 'themes') { loadItems(); loadMarketAdmin(); }
   if (t === 'levels') loadLevels();
+  if (t === 'updates') loadUpdates();
+  if (t === 'layout') loadLayouts();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 
@@ -1378,6 +1473,149 @@ $('newsList').addEventListener('click', async e => {
     if (error) alert('Could not delete: ' + error.message); await loadNews();
   }
 });
+/* ---------- Updates ---------- */
+const RELEASE_REPO = 'ivke-dev/pulse-launcher-releases';
+let releases = [], policy = {};
+async function loadUpdates() {
+  $('uList').innerHTML = '<div class="empty">Loading…</div>';
+  const [gh, pol] = await Promise.all([
+    fetch(`https://api.github.com/repos/${RELEASE_REPO}/releases?per_page=20`, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('GitHub ' + r.status))).catch(e => e),
+    db.from('pulse_update_policy').select('*'),
+  ]);
+  if (pol.error) {
+    $('uList').innerHTML = `<div class="empty">${pol.error.code === '42P01' || /pulse_update_policy/.test(pol.error.message)
+      ? 'Run supabase/018_update_policy.sql in the Supabase SQL Editor first.' : 'Could not load: ' + esc(pol.error.message)}</div>`;
+    return;
+  }
+  if (gh instanceof Error) { $('uList').innerHTML = `<div class="empty">Could not reach GitHub (${esc(gh.message)}). Try again in a minute.</div>`; return; }
+  policy = Object.fromEntries(pol.data.map(r => [r.version, r]));
+  releases = gh.filter(r => !r.draft && !r.prerelease && (r.assets || []).some(a => /setup\.exe$/i.test(a.name)))
+               .map(r => ({ version: (r.tag_name || '').replace(/^v/i, ''), date: r.published_at }));
+  $('uList').innerHTML = releases.length ? releases.map(r => {
+    const p = policy[r.version];
+    const state = !p ? '<span class="chip">Held</span>' : p.mandatory ? '<span class="chip ban">Mandatory</span>' : '<span class="chip ok">Optional</span>';
+    return `<div class="upd-row">
+      <div><b>Pulse ${esc(r.version)}</b> ${state}
+        <div class="meta">Released ${esc(new Date(r.date).toLocaleDateString())}${p ? ` · pushed ${esc(new Date(p.pushed_at).toLocaleString())}${p.pushed_by ? ' by ' + esc(p.pushed_by) : ''}` : ''}${p && p.message ? ` · “${esc(p.message)}”` : ''}</div></div>
+      <div class="acts">
+        <button class="btn small" data-upush="${esc(r.version)}" data-mand="0" ${p && !p.mandatory ? 'disabled' : ''}>Optional</button>
+        <button class="btn small danger" data-upush="${esc(r.version)}" data-mand="1" ${p && p.mandatory ? 'disabled' : ''}>Mandatory</button>
+        <button class="btn small" data-uhold="${esc(r.version)}" ${p ? '' : 'disabled'}>Hold</button></div></div>`;
+  }).join('') : '<div class="empty">No releases with an installer on GitHub yet.</div>';
+}
+$('uReload').addEventListener('click', loadUpdates);
+$('uList').addEventListener('click', async e => {
+  const push = e.target.closest('[data-upush]'), hold = e.target.closest('[data-uhold]');
+  const msg = $('uFormMsg'); msg.className = 'msg';
+  if (push) {
+    const v = push.dataset.upush, mandatory = push.dataset.mand === '1';
+    if (mandatory && !confirm(`Make Pulse ${v} mandatory? Every player installs it the next time Pulse starts.`)) return;
+    const who = (await db.auth.getUser()).data.user;
+    const { error } = await db.from('pulse_update_policy').upsert({ version: v, mandatory, message: $('uMsg').value.trim(),
+      pushed_by: who ? who.email.split('@')[0] : '', pushed_at: new Date().toISOString() });
+    if (error) { msg.className = 'msg err'; msg.textContent = 'Could not push: ' + error.message; return; }
+    msg.textContent = `Pulse ${v} pushed as ${mandatory ? 'mandatory' : 'optional'}. Players get it within a few hours, or on their next start.`;
+  } else if (hold) {
+    const v = hold.dataset.uhold;
+    if (!confirm(`Hold Pulse ${v}? Players who have not installed it yet are no longer offered it.`)) return;
+    const { error } = await db.from('pulse_update_policy').delete().eq('version', v);
+    if (error) { msg.className = 'msg err'; msg.textContent = 'Could not hold: ' + error.message; return; }
+    msg.textContent = `Pulse ${v} is held.`;
+  } else return;
+  loadUpdates();
+});
+
+/* ---------- Layout ---------- */
+// Same ids and groups as in the launcher (index.html: UI_ITEMS / UI_ZONES)
+const LAY_ITEMS = { store: ['nav', 'Store'], library: ['nav', 'Library'], profile: ['nav', 'Profile'], community: ['nav', 'Community'],
+  news: ['btn', 'News'], points: ['btn', 'Points'], bigpicture: ['btn', 'Big Picture'], refresh: ['btn', 'Refresh'],
+  recent: ['btn', 'Recent'], downloads: ['btn', 'Downloads'], version: ['btn', 'Version'],
+  search: ['lib', 'Search'], sort: ['lib', 'Sort A–Z'], add: ['lib', 'Add a game'], rescan: ['lib', 'Rescan'] };
+const LAY_DEFAULT = { zones: { nav: ['store', 'library', 'profile', 'community'], top: ['news', 'points', 'bigpicture', 'refresh'],
+  'bottom-left': ['recent'], 'bottom-center': ['downloads'], 'bottom-right': ['version'], libtools: ['search', 'sort', 'add', 'rescan'] }, rail: 'right' };
+let layHist = [], layNow = null, layRail = 'right';
+const layClone = l => JSON.parse(JSON.stringify(l));
+function layFill(layout) {
+  // the same rules the launcher uses: wrong group / unknown / twice = ignored, forgotten = default place
+  const want = layout && layout.zones ? layout : {}, placed = new Set(), zones = {};
+  for (const z of Object.keys(LAY_DEFAULT.zones)) zones[z] = [];
+  for (const [z, ids] of Object.entries({ ...LAY_DEFAULT.zones, ...(want.zones || {}) })) {
+    const box = document.querySelector(`#lay [data-zone="${z}"]`); if (!box || !Array.isArray(ids)) continue;
+    for (const id of ids) if (LAY_ITEMS[id] && LAY_ITEMS[id][0] === box.dataset.group && !placed.has(id)) { zones[z].push(id); placed.add(id); }
+  }
+  for (const [z, ids] of Object.entries(LAY_DEFAULT.zones)) for (const id of ids) if (!placed.has(id)) zones[z].push(id);
+  return { zones, rail: want.rail === 'left' ? 'left' : 'right' };
+}
+function layDraw(layout) {
+  const l = layFill(layout);
+  for (const [z, ids] of Object.entries(l.zones))
+    document.querySelector(`#lay [data-zone="${z}"]`).innerHTML = ids.map(id => `<span class="lay-chip g-${LAY_ITEMS[id][0]}" draggable="true" data-item="${id}">${esc(LAY_ITEMS[id][1])}</span>`).join('');
+  layRail = l.rail; $('layBody').classList.toggle('rail-left', layRail === 'left');
+  document.querySelectorAll('[data-rail]').forEach(b => b.classList.toggle('primary', b.dataset.rail === layRail));
+}
+function layRead() {
+  const zones = {};
+  document.querySelectorAll('#lay [data-zone]').forEach(z => zones[z.dataset.zone] = [...z.querySelectorAll('[data-item]')].map(c => c.dataset.item));
+  return { zones, rail: layRail };
+}
+let layDrag = null;
+$('lay').addEventListener('dragstart', e => { const c = e.target.closest('[data-item]'); if (!c) return; layDrag = c; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.item); });
+$('lay').addEventListener('dragend', () => { if (layDrag) layDrag.classList.remove('dragging'); layDrag = null; document.querySelectorAll('.lay-zone.over, .lay-zone.no').forEach(z => z.classList.remove('over', 'no')); });
+$('lay').addEventListener('dragover', e => {
+  const z = e.target.closest('[data-zone]'); if (!z || !layDrag) return;
+  const ok = z.dataset.group === LAY_ITEMS[layDrag.dataset.item][0];
+  document.querySelectorAll('.lay-zone.over, .lay-zone.no').forEach(x => x !== z && x.classList.remove('over', 'no'));
+  z.classList.toggle('over', ok); z.classList.toggle('no', !ok);
+  if (!ok) return;
+  e.preventDefault();
+  const after = [...z.querySelectorAll('[data-item]:not(.dragging)')].find(c => { const r = c.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+  z.insertBefore(layDrag, after || null);
+});
+$('lay').addEventListener('drop', e => { e.preventDefault(); layChanged(); });
+document.querySelectorAll('[data-rail]').forEach(b => b.addEventListener('click', () => { layRail = b.dataset.rail; layDraw(layRead()); layChanged(); }));
+function layChanged() {
+  const same = JSON.stringify(layFill(layRead())) === JSON.stringify(layFill(layNow));
+  $('layMsg').className = 'msg'; $('layMsg').textContent = same ? '' : 'Not saved yet.';
+}
+async function laySaveRow(layout, note) {
+  const who = (await db.auth.getUser()).data.user;
+  const { error } = await db.from('pulse_ui_layouts').insert({ layout, note: (note || '').slice(0, 120), saved_by: who ? who.email.split('@')[0] : '' });
+  if (error) { $('layMsg').className = 'msg err'; $('layMsg').textContent = 'Could not save: ' + error.message; return false; }
+  return true;
+}
+async function loadLayouts() {
+  const { data, error } = await db.from('pulse_ui_layouts').select('*').order('saved_at', { ascending: false }).limit(30);
+  if (error) {
+    $('layHist').innerHTML = `<div class="empty">${error.code === '42P01' || /pulse_ui_layouts/.test(error.message)
+      ? 'Run supabase/019_ui_layout.sql in the Supabase SQL Editor first.' : 'Could not load: ' + esc(error.message)}</div>`;
+    layNow = {}; layDraw(layNow); return;
+  }
+  layHist = data; layNow = data.length ? data[0].layout : {};
+  layDraw(layNow); $('layMsg').textContent = '';
+  $('layHist').innerHTML = data.length ? data.map((r, i) => `<div class="upd-row">
+      <div><b>${Object.keys(r.layout || {}).length ? 'Custom layout' : 'Default layout'}</b> ${i === 0 ? '<span class="chip ok">Live</span>' : ''}
+        <div class="meta">${esc(new Date(r.saved_at).toLocaleString())}${r.saved_by ? ' · ' + esc(r.saved_by) : ''}${r.note ? ` · “${esc(r.note)}”` : ''}</div></div>
+      <div class="acts">${i === 0 ? '' : `<button class="btn small" data-layrestore="${r.id}">Restore</button>`}</div></div>`).join('')
+    : '<div class="empty">Players have the default layout. Nothing saved yet.</div>';
+}
+$('layUndo').addEventListener('click', () => { layDraw(layNow); $('layMsg').textContent = ''; });
+$('laySave').addEventListener('click', async () => {
+  const l = layFill(layRead());
+  const layout = JSON.stringify(l) === JSON.stringify(layFill({})) ? {} : l;     // same as default: store the default marker
+  if (await laySaveRow(layout, $('layNote').value.trim())) { $('layNote').value = ''; await loadLayouts(); $('layMsg').textContent = 'Saved. Players get it on their next start.'; }
+});
+$('layDefault').addEventListener('click', async () => {
+  if (!confirm('Put every player back on the default layout?')) return;
+  if (await laySaveRow({}, 'Restored default')) { await loadLayouts(); $('layMsg').textContent = 'Default layout restored for everyone.'; }
+});
+$('layHist').addEventListener('click', async e => {
+  const b = e.target.closest('[data-layrestore]'); if (!b) return;
+  const r = layHist.find(x => String(x.id) === b.dataset.layrestore); if (!r) return;
+  if (!confirm('Restore this layout for every player?')) return;
+  if (await laySaveRow(layClone(r.layout || {}), 'Restored from ' + new Date(r.saved_at).toLocaleString())) { await loadLayouts(); $('layMsg').textContent = 'Restored.'; }
+});
+
 let pendingTab = 'users';
 try { const t = localStorage.getItem('pulse_admin_tab'); if (t && $('tab-' + t)) pendingTab = t; } catch (e) {}
 
