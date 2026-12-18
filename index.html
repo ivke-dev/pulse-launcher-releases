@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Corporation | Pulse Launcher for Windows</title>
+<meta name="description" content="Pulse Launcher puts your Steam, Epic, GOG, EA, Ubisoft and Battle.net games in one library. Free for Windows 10 and 11.">
+<meta name="theme-color" content="#0f0f12">
+<meta property="og:title" content="Pulse Launcher">
+<meta property="og:description" content="Every game you own, in one library.">
+<meta property="og:image" content="https://ivke-dev.github.io/pulse-launcher-releases/library.webp">
+<link rel="icon" href="logo.png">
+<style>
+:root { --bg: #0f0f12; --panel: #18181c; --line: #2a2a30; --text: #f2f2f3; --muted: #a3a3ab; --accent: #3d8bfd; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { background: var(--bg); color: var(--text); font: 16px/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.name { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; margin-right: auto; white-space: nowrap; }
+.name img { width: 26px; height: 26px; border-radius: 6px; }
+nav { display: flex; gap: 24px; }
+nav a { font-size: 14.5px; color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--text); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+.btn:hover { background: #5a9cfe; }
+h1 { font-size: clamp(38px, 6.4vw, 72px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; max-width: 13ch; }
+h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -.02em; font-weight: 650; }
+.hero { padding: 76px 0 0; }
+.hero p { margin: 22px 0 28px; font-size: 19px; color: var(--muted); max-width: 50ch; }
+.get { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.get small { font-size: 14px; color: var(--muted); }
+.shot { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.hero .shot { margin-top: 56px; }
+section { padding: 96px 0 0; }
+.facts { margin-top: 36px; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 300px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-weight: 600; }
+.facts dd { color: var(--muted); max-width: 62ch; }
+.split { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; }
+.split p { margin-top: 16px; color: var(--muted); }
+.rel { display: grid; grid-template-columns: 300px 1fr; gap: 24px; padding: 30px 0; border-top: 1px solid var(--line); }
+#log { margin-top: 36px; border-bottom: 1px solid var(--line); }
+.rel h3 { font-size: 20px; font-weight: 600; }
+.rel time { display: block; font-size: 14.5px; color: var(--muted); }
+.rel .now { display: inline-block; margin-top: 8px; font-size: 13px; color: #5fd38a; }
+.rel ul { padding-left: 18px; }
+.rel li { margin-bottom: 8px; color: var(--muted); }
+.rel li strong { color: var(--text); font-weight: 600; }
+.rel p { color: var(--muted); margin-bottom: 8px; }
+.more { margin-top: 24px; min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.more:hover { border-color: #44444c; }
+details { border-bottom: 1px solid var(--line); }
+details:first-of-type { margin-top: 32px; border-top: 1px solid var(--line); }
+summary { padding: 18px 0; font-weight: 600; cursor: pointer; }
+details p { padding: 0 0 20px; color: var(--muted); max-width: 68ch; }
+footer { margin-top: 110px; padding: 30px 0 46px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+footer .wrap { display: flex; justify-content: space-between; gap: 14px 40px; flex-wrap: wrap; }
+footer p { max-width: 64ch; }
+@media (max-width: 760px) {
+  nav a:not(:first-child) { display: none; }
+  header .wrap { gap: 18px; }
+  .hero { padding-top: 48px; }
+  section { padding-top: 72px; }
+  .facts div, .rel, .split { grid-template-columns: 1fr; gap: 8px; }
+  .split { gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="name" href="#top"><img src="logo.png" alt="">Pulse Corporation</a>
+  <nav aria-label="Main"><a href="#updates">Updates</a><a href="#launcher">Launcher</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>Every game you own, in one library.</h1>
+    <p>Pulse Launcher finds the games already on your PC, starts them from one window and keeps track of how long you really play.</p>
+    <div class="get">
+      <a class="btn" data-download href="https://github.com/ivke-dev/pulse-launcher-releases/releases/latest">Download for Windows</a>
+      <small id="ver">Free, for Windows 10 and 11</small>
+    </div>
+    <img class="shot" src="library.webp" width="1600" height="900" alt="The Pulse library: game covers in a grid, tabs at the top and friends in a column on the right">
+  </div>
+
+  <section id="launcher"><div class="wrap">
+    <h2>What it does</h2>
+    <dl class="facts">
+      <div><dt>Finds your games</dt><dd>Steam, Epic Games, GOG, EA app, Ubisoft Connect and Battle.net are found without setup. Anything else can be added by hand.</dd></div>
+      <div><dt>Measures playtime</dt><dd>Pulse times every session itself, so games from all stores count the same way. Your statistics show each day, week and month.</dd></div>
+      <div><dt>Pulse Points</dt><dd>You earn 100 points for every 30 minutes you play. Spend them in the Points Shop on profile backgrounds, frames and launcher themes.</dd></div>
+      <div><dt>Friends and chat</dt><dd>See who is online and what they are playing, send messages and make groups.</dd></div>
+      <div><dt>In-game overlay</dt><dd>Open friends, chat and your session over the game with Shift+Tab.</dd></div>
+      <div><dt>Big Picture</dt><dd>A full-screen view for a TV or a controller.</dd></div>
+    </dl>
+  </div></section>
+
+  <section><div class="wrap split">
+    <div><h2>One account, your own profile</h2>
+      <p>Pick a username and a password and you are in. Your points, level, badges and friends are on your Pulse account and come with you to another PC.</p>
+      <p>You do not need a Steam account or an email address.</p></div>
+    <img class="shot" src="profile.webp" width="1600" height="900" loading="lazy" alt="A Pulse profile with recent activity, level, badges and playtime">
+  </div></section>
+
+  <section id="updates"><div class="wrap">
+    <h2>Updates</h2>
+    <div id="log"><div class="rel"><p>Loading the list of updates…</p></div></div>
+    <button class="more" id="more" type="button" hidden>Show older updates</button>
+  </div></section>
+
+  <section id="questions"><div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Is Pulse free?</summary><p>Yes. Games you buy in other stores are still bought and owned there.</p></details>
+    <details><summary>Do I have to install my games again?</summary><p>No. Pulse shows what is already installed and starts it through the launcher it belongs to.</p></details>
+    <details><summary>How do I get updates?</summary><p>Pulse checks for a new version when it starts. Required updates install on the loading screen. For the others you choose when.</p></details>
+    <details><summary>I forgot my password</summary><p>On the sign-in screen choose “Forgot password?” and enter the recovery code you saved when you made your account. Nobody at Pulse can look that code up, so keep it somewhere safe.</p></details>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Pulse Corporation</span>
+  <p>Pulse is not affiliated with Valve, Epic Games, GOG, Electronic Arts, Ubisoft or Blizzard. Game names and covers belong to their owners.</p>
+</div></footer>
+
+<script>
+const REPO = 'ivke-dev/pulse-launcher-releases', PAGE = `https://github.com/${REPO}/releases`, FIRST = 5;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '$1');
+// Release notes are simple Markdown: paragraphs, "- " lists and bold
+function notes(md) {
+  const lines = (md || '').replace(/\r/g, '').split('\n').map(l => l.trim())
+    .filter(l => l && !/^\*\*What.s new/i.test(l) && !/^#+\s*What.s new/i.test(l) && !/^Download \*\*PulseLauncherSetup/i.test(l));
+  let html = '', list = false;
+  for (const l of lines) {
+    const item = /^[-*] (.*)/.exec(l);
+    if (!!item !== list) { html += item ? '<ul>' : '</ul>'; list = !!item; }
+    html += item ? `<li>${inline(item[1])}</li>` : `<p>${inline(l.replace(/^#+\s*/, ''))}</p>`;
+  }
+  return html + (list ? '</ul>' : '') || '<p>Fixes and small improvements.</p>';
+}
+const day = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+(async () => {
+  let rels;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`);
+    if (!r.ok) throw 0;
+    rels = (await r.json()).filter(x => !x.draft && !x.prerelease);
+  } catch (e) {
+    document.getElementById('log').innerHTML = `<div class="rel"><p>The list could not be loaded right now. <a href="${PAGE}">See all updates on GitHub</a>.</p></div>`;
+    return;
+  }
+  if (!rels.length) return;
+  const setup = (rels[0].assets || []).find(a => /setup\.exe$/i.test(a.name));
+  if (setup) {
+    document.querySelector('[data-download]').href = setup.browser_download_url;
+    document.getElementById('ver').textContent = `Version ${rels[0].tag_name.replace(/^v/, '')}, ${day(rels[0].published_at)}, ${Math.round(setup.size / 1e6)} MB. Free, for Windows 10 and 11.`;
+  }
+  const draw = n => document.getElementById('log').innerHTML = rels.slice(0, n).map((r, i) => `<article class="rel">
+    <div><h3>${esc(r.tag_name.replace(/^v/, ''))}</h3><time datetime="${esc(r.published_at)}">${day(r.published_at)}</time>${i ? '' : '<span class="now">Latest version</span>'}</div>
+    <div>${notes(r.body)}</div></article>`).join('');
+  draw(FIRST);
+  const more = document.getElementById('more');
+  more.hidden = rels.length <= FIRST;
+  more.addEventListener('click', () => { draw(rels.length); more.hidden = true; });
+})();
+</script>
+</body>
+</html>
