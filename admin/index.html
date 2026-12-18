@@ -10,15 +10,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root {
-  --bg: #0a0c11; --panel: #10131a; --raise: #161a23; --raise-2: #1c2130; --line: #222838;
-  --text: #e9ecf3; --muted: #8a91a5; --faint: #5b6276; --violet: #7c5cff; --cyan: #22d3ee;
+  --bg: #03030A; --panel: rgba(255,255,255,.045); --raise: rgba(255,255,255,.07); --raise-2: rgba(255,255,255,.12); --line: rgba(255,255,255,.1);
+  --text: #f2f2f5; --muted: #a3a6b3; --faint: #767a89; --violet: #3d8bfd; --cyan: #3d8bfd; color-scheme: dark;
   --grad: linear-gradient(135deg, var(--violet), var(--cyan)); --ok: #34d399; --err: #f87171;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { font-family: Inter, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
-  background-image: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124,92,255,.16), transparent 70%); }
+body { font-family: Inter, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;      /* what the frosted panels blur */
+  background: radial-gradient(38% 46% at 12% 8%, rgba(36,92,190,.5), transparent 70%), radial-gradient(34% 44% at 92% 30%, rgba(24,120,140,.34), transparent 70%), radial-gradient(44% 40% at 55% 104%, rgba(44,66,160,.42), transparent 70%); }
 button, input { font: inherit; color: inherit; }
+option { background: #0b0b14; color: #f2f2f5; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
 header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
 header svg { width: 40px; height: 40px; }
@@ -26,11 +29,11 @@ header h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; }
 header h1 small { font-family: Inter, sans-serif; font-size: 12px; letter-spacing: .2em; color: var(--muted); margin-left: 8px; }
 header .who { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
 .btn { padding: 9px 16px; border-radius: 10px; cursor: pointer; background: var(--raise); border: 1px solid var(--line); font-size: 13px; }
-.btn:hover { border-color: #343b50; }
+.btn:hover { border-color: rgba(255,255,255,.22); }
 .btn.primary { background: var(--grad); border: none; color: #fff; font-weight: 600; }
 .btn.danger { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.5); color: #fca5a5; }
 .btn.small { padding: 6px 12px; font-size: 12px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); }
 .login { max-width: 380px; margin: 10vh auto 0; }
 .login h2 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 6px; }
 .login p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
@@ -63,45 +66,47 @@ tr:hover td { background: rgba(255,255,255,.015); }
 .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .chip { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
 .chip.ok { background: rgba(52,211,153,.12); color: var(--ok); }
+.chip.soon { background: rgba(255,190,80,.15); color: #ffd08a; }
 .chip.ban { background: rgba(248,113,113,.14); color: #fca5a5; }
 .reason { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 220px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
 .coins { font-weight: 600; white-space: nowrap; }
 .acts { white-space: nowrap; }
 .acts .btn + .btn { margin-left: 6px; }
-.btn.gift { background: rgba(124,92,255,.14); border-color: rgba(124,92,255,.5); color: #c4b5fd; }
+.btn.gift { background: rgba(61,139,253,.14); border-color: rgba(61,139,253,.5); color: #a9ccff; }
 .table-wrap { overflow-x: auto; }
-.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
-.tabs button { background: none; border: none; padding: 12px 18px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 600; position: relative; }
+.tabs { position: sticky; top: 12px; z-index: 20; display: flex; gap: 4px; margin-bottom: 20px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,3,10,.55); -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); overflow-x: auto; }
+.tabs button { background: none; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tabs button:hover { color: var(--text); }
-.tabs button.on { color: var(--text); }
-.tabs button.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--grad); }
+.tabs button.on { color: #fff; background: var(--raise-2); }
 .tabs .soon { font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--faint); margin-left: 6px; }
-.lay { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0f0f12; user-select: none; }
-.lay-top, .lay-bottom { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #0f0f12; }
+.lay { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(3,3,10,.5); user-select: none; }
+.lay-top, .lay-bottom { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(3,3,10,.5); }
 .lay-bottom .lay-zone { flex: 1; }
 .lay-logo { width: 26px; height: 26px; border-radius: 7px; background: #3d8bfd; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .lay-win { color: var(--muted); font-size: 12px; letter-spacing: 4px; }
 .lay-body { display: flex; gap: 8px; padding: 0 0 0 8px; height: 230px; }
 .lay-body.rail-left { flex-direction: row-reverse; padding: 0 8px 0 0; }
-.lay-main { flex: 1; background: #18181c; border: 1px solid #232327; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.lay-main { flex: 1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
 .lay-grid { flex: 1; border-radius: 6px; background: repeating-linear-gradient(90deg, #202024 0 60px, transparent 60px 72px); opacity: .7; }
-.lay-rail { width: 54px; background: #18181c; border: 1px solid #232327; border-radius: 10px; color: var(--muted); font-size: 11px; display: grid; place-items: center; writing-mode: vertical-rl; }
-.lay-zone { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 90px; padding: 4px 6px; border: 1px dashed #34343a; border-radius: 8px; transition: background .15s, border-color .15s; }
+.lay-rail { width: 54px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; color: var(--muted); font-size: 11px; display: grid; place-items: center; writing-mode: vertical-rl; }
+.lay-zone { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 90px; padding: 4px 6px; border: 1px dashed rgba(255,255,255,.16); border-radius: 8px; transition: background .15s, border-color .15s; }
 .lay-zone.grow-end { margin-left: auto; justify-content: flex-end; }
 .lay-zone.center { justify-content: center; }
 .lay-zone.over { border-color: #3d8bfd; background: rgba(61,139,253,.08); }
 .lay-zone.no { border-color: rgba(248,113,113,.5); }
-.lay-chip { padding: 6px 11px; border-radius: 7px; background: #26262b; border: 1px solid #34343a; font-size: 12.5px; cursor: grab; white-space: nowrap; }
-.lay-chip.g-nav { background: #2a2a30; font-weight: 600; }
+.lay-chip { padding: 6px 11px; border-radius: 7px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); font-size: 12.5px; cursor: grab; white-space: nowrap; }
+.lay-chip.g-nav { background: rgba(255,255,255,.14); font-weight: 600; }
 .lay-chip.dragging { opacity: .4; }
 .upd-row .btn:disabled { opacity: .35; cursor: default; }
 .upd-help { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 10px; padding-left: 0; list-style: none; }
+.dt { width: 100%; padding: 10px 12px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; font-size: 14px; }
+.chk { display: flex !important; align-items: center; gap: 10px; font-size: 14px !important; color: var(--text) !important; cursor: pointer; } .chk input { width: 18px; height: 18px; accent-color: var(--violet); }
 .upd-help b { color: var(--text); }
 .upd-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
 .upd-row:last-child { border-bottom: none; }
 .upd-row .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.upd-row .chip:not(.ok):not(.ban) { background: var(--raise); color: var(--muted); }
+.upd-row .chip:not(.ok):not(.ban):not(.soon) { background: var(--raise); color: var(--muted); }
 .grid2 { display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start; }
 @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
 .form label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
@@ -123,7 +128,7 @@ tr:hover td { background: rgba(255,255,255,.015); }
 .up-x { padding: 4px 10px; border-radius: 8px; background: none; border: 1px solid var(--line); color: var(--muted); font-size: 12px; cursor: pointer; }
 .up-x:hover { color: var(--err); border-color: var(--err); }
 .up-float { position: fixed; right: 20px; bottom: 20px; z-index: 90; width: 340px; margin: 0; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
-.drop { margin-top: 6px; border: 1px dashed #343b50; border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+.drop { margin-top: 6px; border: 1px dashed rgba(255,255,255,.22); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; }
 .drop:hover { border-color: var(--violet); color: var(--text); }
 .drop img { display: block; max-width: 100%; max-height: 200px; margin: 0 auto 8px; border-radius: 8px; }
 .row-actions { display: flex; gap: 8px; margin-top: 16px; }
@@ -142,7 +147,7 @@ tr:hover td { background: rgba(255,255,255,.015); }
 .ach-row input { padding: 8px 9px !important; font-size: 13px !important; }
 .drop.mini { margin: 0; padding: 0; height: 44px; display: grid; place-items: center; font-size: 11px; overflow: hidden; }
 .drop.mini img { max-height: 44px; margin: 0; border-radius: 6px; }
-.newcode { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(124,92,255,.12); border: 1px solid rgba(124,92,255,.4); }
+.newcode { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(61,139,253,.12); border: 1px solid rgba(61,139,253,.4); }
 .newcode span { font-family: Consolas, monospace; font-size: 18px; letter-spacing: .1em; user-select: all; flex: 1; }
 .post .thumb.frame { background-size: contain; background-repeat: no-repeat; background-position: center; background-color: var(--raise-2); }
 .rep { display: grid; grid-template-columns: 160px 1fr auto; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
@@ -219,6 +224,7 @@ tr:hover td { background: rgba(255,255,255,.015); }
       <button data-tab="levels">Levels</button>
       <button data-tab="updates">Updates</button>
       <button data-tab="layout">Layout</button>
+      <button data-tab="maintenance">Maintenance</button>
     </nav>
 
     <!-- Points: give coins, redeem codes -->
@@ -302,12 +308,32 @@ tr:hover td { background: rgba(255,255,255,.015); }
           </ul>
           <label for="uMsg">Message to players (optional)</label>
           <input type="text" id="uMsg" maxlength="500" placeholder="Fixes the download bug">
+          <label for="uWhen">When players get it</label>
+          <select id="uWhen"><option value="">Right away</option><option value="at">At a date and time</option></select>
+          <div id="uAtRow" hidden><label for="uAt">Date and time (your time zone)</label><input type="datetime-local" id="uAt" class="dt" step="1"></div>
+          <p class="upd-help" style="margin-top:12px">Choose the time here first, then press Optional or Mandatory next to a release.</p>
           <div class="msg" id="uFormMsg"></div>
         </div>
         <div class="card">
           <h3>Releases <button class="btn small" type="button" id="uReload" style="float:right">Refresh</button></h3>
           <div id="uList"><div class="empty">Loading…</div></div>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-maintenance" hidden>
+      <div class="card form" style="max-width:620px">
+        <h3>Maintenance <span class="chip" id="mState"></span></h3>
+        <p class="upd-help">While it is on, players see a maintenance screen instead of Pulse. Their games still start from Steam and the other launchers.
+          It reaches open launchers within a minute or two. Players need Pulse 0.1.17 or newer.</p>
+        <label class="chk"><input type="checkbox" id="mOn"> Maintenance is on</label>
+        <label for="mMsg">Message to players</label>
+        <textarea id="mMsg" maxlength="500" style="min-height:90px" placeholder="We are moving to a new server."></textarea>
+        <label for="mStart">Starts (empty = right away)</label><input type="datetime-local" class="dt" id="mStart" step="1">
+        <label for="mEnd">Ends by itself (empty = until you switch it off)</label><input type="datetime-local" class="dt" id="mEnd" step="1">
+        <label for="mAllow">Usernames that can still get in, with commas between</label><input type="text" id="mAllow" placeholder="ivke, tester1">
+        <div class="row-actions"><button class="btn primary" type="button" id="mSave">Save</button></div>
+        <div class="msg" id="mMsgLine" role="status"></div>
       </div>
     </section>
 
@@ -963,7 +989,7 @@ let tab = 'users';
 function showTab(t) {
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels', 'updates', 'layout']) $('tab-' + id).hidden = id !== t;
+  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels', 'updates', 'layout', 'maintenance']) $('tab-' + id).hidden = id !== t;
   try { localStorage.setItem('pulse_admin_tab', t); } catch (e) {}
   if (t === 'news') loadNews();
   if (t === 'points') { renderPoints(); loadGames().then(() => { codeKindUI(); loadCodes(); }); }
@@ -972,6 +998,7 @@ function showTab(t) {
   if (t === 'levels') loadLevels();
   if (t === 'updates') loadUpdates();
   if (t === 'layout') loadLayouts();
+  if (t === 'maintenance') loadMaintenance();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 
@@ -1494,28 +1521,38 @@ async function loadUpdates() {
                .map(r => ({ version: (r.tag_name || '').replace(/^v/i, ''), date: r.published_at }));
   $('uList').innerHTML = releases.length ? releases.map(r => {
     const p = policy[r.version];
-    const state = !p ? '<span class="chip">Held</span>' : p.mandatory ? '<span class="chip ban">Mandatory</span>' : '<span class="chip ok">Optional</span>';
+    const later = p && p.live_at && new Date(p.live_at) > new Date();
+    const state = later ? `<span class="chip soon">Scheduled, ${p.mandatory ? 'mandatory' : 'optional'}</span>` : !p ? '<span class="chip">Held</span>' : p.mandatory ? '<span class="chip ban">Mandatory</span>' : '<span class="chip ok">Optional</span>';
     return `<div class="upd-row">
       <div><b>Pulse ${esc(r.version)}</b> ${state}
-        <div class="meta">Released ${esc(new Date(r.date).toLocaleDateString())}${p ? ` · pushed ${esc(new Date(p.pushed_at).toLocaleString())}${p.pushed_by ? ' by ' + esc(p.pushed_by) : ''}` : ''}${p && p.message ? ` · “${esc(p.message)}”` : ''}</div></div>
+        <div class="meta">Released ${esc(new Date(r.date).toLocaleDateString())}${p ? ` · pushed ${esc(new Date(p.pushed_at).toLocaleString())}${p.pushed_by ? ' by ' + esc(p.pushed_by) : ''}` : ''}${later ? ` · players get it ${esc(new Date(p.live_at).toLocaleString())}` : ''}${p && p.message ? ` · “${esc(p.message)}”` : ''}</div></div>
       <div class="acts">
-        <button class="btn small" data-upush="${esc(r.version)}" data-mand="0" ${p && !p.mandatory ? 'disabled' : ''}>Optional</button>
-        <button class="btn small danger" data-upush="${esc(r.version)}" data-mand="1" ${p && p.mandatory ? 'disabled' : ''}>Mandatory</button>
+        <button class="btn small" data-upush="${esc(r.version)}" data-mand="0" ${p && !p.mandatory && !later ? 'disabled' : ''}>Optional</button>
+        <button class="btn small danger" data-upush="${esc(r.version)}" data-mand="1" ${p && p.mandatory && !later ? 'disabled' : ''}>Mandatory</button>
         <button class="btn small" data-uhold="${esc(r.version)}" ${p ? '' : 'disabled'}>Hold</button></div></div>`;
   }).join('') : '<div class="empty">No releases with an installer on GitHub yet.</div>';
 }
 $('uReload').addEventListener('click', loadUpdates);
+$('uWhen').addEventListener('change', () => { $('uAtRow').hidden = !$('uWhen').value; if ($('uWhen').value && !$('uAt').value) $('uAt').value = localInput(new Date(Date.now() + 36e5)); });
 $('uList').addEventListener('click', async e => {
   const push = e.target.closest('[data-upush]'), hold = e.target.closest('[data-uhold]');
   const msg = $('uFormMsg'); msg.className = 'msg';
   if (push) {
     const v = push.dataset.upush, mandatory = push.dataset.mand === '1';
-    if (mandatory && !confirm(`Make Pulse ${v} mandatory? Every player installs it the next time Pulse starts.`)) return;
+    let at = null;
+    if ($('uWhen').value === 'at') {
+      at = new Date($('uAt').value);
+      if (!$('uAt').value || isNaN(at) || at <= new Date()) { msg.className = 'msg err'; msg.textContent = 'Choose a date and time that is still ahead.'; return; }
+      if (policy[v] && !confirm(`Players who do not have Pulse ${v} yet will not be offered it until ${at.toLocaleString()}. Continue?`)) return;
+    }
+    if (mandatory && !confirm(`Make Pulse ${v} mandatory${at ? ' from ' + at.toLocaleString() : ''}? Every player installs it the next time Pulse starts.`)) return;
     const who = (await db.auth.getUser()).data.user;
     const { error } = await db.from('pulse_update_policy').upsert({ version: v, mandatory, message: $('uMsg').value.trim(),
-      pushed_by: who ? who.email.split('@')[0] : '', pushed_at: new Date().toISOString() });
+      pushed_by: who ? who.email.split('@')[0] : '', pushed_at: new Date().toISOString(),
+      ...(at || (policy[v] && 'live_at' in policy[v]) ? { live_at: at ? at.toISOString() : null } : {}) });
+    if (error && /live_at/.test(error.message)) { msg.className = 'msg err'; msg.textContent = 'Run supabase/021_schedule_maintenance.sql in the Supabase SQL Editor first.'; return; }
     if (error) { msg.className = 'msg err'; msg.textContent = 'Could not push: ' + error.message; return; }
-    msg.textContent = `Pulse ${v} pushed as ${mandatory ? 'mandatory' : 'optional'}. Players get it within a few hours, or on their next start.`;
+    msg.textContent = `Pulse ${v} ${at ? 'is scheduled' : 'pushed'} as ${mandatory ? 'mandatory' : 'optional'}. ` + (at ? `Players get it ${at.toLocaleString()}.` : 'Players get it on their next start. From 0.1.17 on, open launchers notice within a minute or two.');
   } else if (hold) {
     const v = hold.dataset.uhold;
     if (!confirm(`Hold Pulse ${v}? Players who have not installed it yet are no longer offered it.`)) return;
@@ -1524,6 +1561,35 @@ $('uList').addEventListener('click', async e => {
     msg.textContent = `Pulse ${v} is held.`;
   } else return;
   loadUpdates();
+});
+
+// Date <-> the value of a datetime-local field (which is always in the local time zone)
+const localInput = d => d ? new Date(new Date(d) - new Date(d).getTimezoneOffset() * 6e4).toISOString().slice(0, 19) : '';
+
+/* ---------- Maintenance ---------- */
+function mSay(t, err) { $('mMsgLine').className = 'msg' + (err ? ' err' : ''); $('mMsgLine').textContent = t; }
+const mError = e => /pulse_maintenance/.test(e.message) && !/permission|check/.test(e.message) ? 'Run supabase/021_schedule_maintenance.sql in the Supabase SQL Editor first.' : e.message;
+async function loadMaintenance() {
+  const { data, error } = await db.from('pulse_maintenance').select('*').eq('id', 1).maybeSingle();
+  if (error) return mSay(mError(error), true);
+  const m = data || { allow: [] }, now = new Date();
+  $('mOn').checked = !!m.enabled; $('mMsg').value = m.message || '';
+  $('mStart').value = localInput(m.starts_at); $('mEnd').value = localInput(m.ends_at); $('mAllow').value = (m.allow || []).join(', ');
+  const over = m.ends_at && new Date(m.ends_at) <= now, soon = m.starts_at && new Date(m.starts_at) > now;
+  $('mState').className = 'chip ' + (!m.enabled || over ? 'ok' : soon ? 'soon' : 'ban');
+  $('mState').textContent = !m.enabled ? 'Off' : over ? 'Ended' : soon ? 'Scheduled' : 'On now';
+  mSay('');
+}
+$('mSave').addEventListener('click', async () => {
+  const at = id => $(id).value ? new Date($(id).value).toISOString() : null, on = $('mOn').checked, starts_at = at('mStart'), ends_at = at('mEnd');
+  if (on && ends_at && new Date(ends_at) <= new Date()) return mSay('The end is already in the past.', true);
+  if (starts_at && ends_at && starts_at >= ends_at) return mSay('The end has to be after the start.', true);
+  if (on && !confirm(starts_at && new Date(starts_at) > new Date() ? `Start maintenance ${new Date(starts_at).toLocaleString()}?` : 'Start maintenance now? Players can not use Pulse until it ends.')) return;
+  const who = (await db.auth.getUser()).data.user;
+  const { error } = await db.from('pulse_maintenance').upsert({ id: 1, enabled: on, message: $('mMsg').value.trim(), starts_at, ends_at,
+    allow: $('mAllow').value.split(',').map(x => x.trim()).filter(Boolean), saved_by: who ? who.email.split('@')[0] : '', saved_at: new Date().toISOString() });
+  if (error) return mSay(mError(error), true);
+  await loadMaintenance(); mSay('Saved.');
 });
 
 /* ---------- Layout ---------- */
