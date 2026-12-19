@@ -59,7 +59,8 @@ async function releases() {
 }
 const number = r => r.tag_name.replace(/^v/, '');
 
-releases().then(list => {
+const allReleases = releases();       // the assistant reads it too
+allReleases.then(list => {
   if (!list.length) return;
   const now = list[0], setup = now.assets.find(a => /setup\.exe$/i.test(a.name));
   if (setup) document.querySelectorAll('[data-download]').forEach(a => { a.href = setup.browser_download_url; });
