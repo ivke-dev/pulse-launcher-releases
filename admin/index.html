@@ -17,7 +17,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { font-family: Inter, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;      /* what the frosted panels blur */
+body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; will-change: transform;      /* what the frosted panels blur */
   background: radial-gradient(38% 46% at 12% 8%, rgba(36,92,190,.5), transparent 70%), radial-gradient(34% 44% at 92% 30%, rgba(24,120,140,.34), transparent 70%), radial-gradient(44% 40% at 55% 104%, rgba(44,66,160,.42), transparent 70%); }
 button, input { font: inherit; color: inherit; }
 option { background: #0b0b14; color: #f2f2f5; }
@@ -33,7 +33,7 @@ header .who { margin-left: auto; font-size: 13px; color: var(--muted); display: 
 .btn.primary { background: var(--grad); border: none; color: #fff; font-weight: 600; }
 .btn.danger { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.5); color: #fca5a5; }
 .btn.small { padding: 6px 12px; font-size: 12px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
 .login { max-width: 380px; margin: 10vh auto 0; }
 .login h2 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 6px; }
 .login p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
@@ -179,18 +179,19 @@ tr:hover td { background: rgba(255,255,255,.015); }
 .ns-neon { color: #b8fbff !important; text-shadow: 0 0 4px #22d3ee, 0 0 10px #22d3ee; }
 /* ---------- Liquid glass buttons (the owner panel can switch them off: Layout > Liquid glass buttons) ---------- */
 html.lg {
-  --lg-fill: radial-gradient(120% 95% at 28% -8%, rgba(255,255,255,.3), transparent 56%), radial-gradient(90% 80% at 78% 112%, rgba(255,255,255,.17), transparent 62%);
-  --lg-rim: inset 0 0 0 1px rgba(255,255,255,.1), inset 1.5px 1.5px 1px -1px rgba(255,255,255,.7), inset -1.5px -1.5px 1px -1px rgba(255,255,255,.42), inset 0 -7px 12px -7px rgba(255,255,255,.22);
-  --lg-tray: inset 0 0 0 1px rgba(255,255,255,.1), inset 1px 1px 1px -.5px rgba(255,255,255,.3), inset -1px -1px 1px -.5px rgba(255,255,255,.18);
+  --lg-fill: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.03));
+  --lg-rim: 0 0 0 0 transparent;
+  --lg-tray: 0 0 0 0 transparent;
+  --lg-glow: color-mix(in srgb, var(--lg-main) 80%, #fff);
 }
 html.lg :is(.btn) {
-  border: none; border-radius: 999px; background: var(--lg-fill), var(--lg-tint, rgba(255,255,255,.05)); box-shadow: var(--lg-rim), 0 4px 14px rgba(0,0,0,.3); color: #fff;
-  transition: transform .25s cubic-bezier(.3,1.6,.5,1), filter .2s; }
-html.lg :is(.btn):hover:not(:disabled) { filter: brightness(1.22); }
+  border: none; border-radius: 999px; background: var(--lg-fill), var(--lg-tint, rgba(255,255,255,.05)); box-shadow: none; color: #fff;
+  transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .18s, background-color .18s; }
+html.lg :is(.btn, .tabs button, .filters button):hover:not(:disabled), html.lg :is(.btn, .tabs button, .filters button):focus-visible { outline: none; color: #fff; box-shadow: 0 0 0 1.5px var(--lg-glow), 0 0 16px 1px color-mix(in srgb, var(--lg-glow) 65%, transparent), 0 0 34px color-mix(in srgb, var(--lg-glow) 35%, transparent); }
 html.lg :is(.btn):active:not(:disabled) { transform: scale(.95); }
 html.lg :is(.btn):disabled { box-shadow: var(--lg-tray); }
 html.lg .btn.primary { --lg-tint: color-mix(in srgb, var(--lg-main) 72%, transparent); }
-html.lg .btn.danger { --lg-tint: rgba(220,60,70,.42); }
+html.lg .btn.danger { --lg-tint: rgba(220,60,70,.42); --lg-glow: #ff6b76; }
 /* a row of tabs is one glass tray with a lens that slides to the chosen tab */
 html.lg :is(.tabs, .filters) { position: relative; isolation: isolate; anchor-scope: --lg-on; padding: 4px; border: none; border-radius: 999px; background: rgba(255,255,255,.035); box-shadow: var(--lg-tray); }
 html.lg :is(.tabs, .filters) > * { border-radius: 999px; }
@@ -209,6 +210,7 @@ html.lg .btn.gift { --lg-tint: rgba(61,139,253,.4); }
 .ns-cols { display: flex; gap: 8px; margin-top: 10px; } .ns-cols input { flex: 1; min-width: 0; height: 38px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.35); cursor: pointer; }
 .ns-show { display: grid; place-items: center; height: 92px; margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.35); font-size: 30px; font-weight: 700; }
 .post .thumb:has(.ns) { display: grid; place-items: center; font-size: 17px; font-weight: 700; }
+#tab-updates h3 { display: flow-root; }
 #uArt { display: block; width: 100%; height: auto; margin: 10px 0; border-radius: 10px; border: 1px solid var(--line); }
 .ns-glitch { color: #fff; } .ns-glitch::before, .ns-glitch::after { content: attr(data-text); position: absolute; left: 0; top: 0; }
 .ns-glitch::before { color: var(--g1, #ff2b6a); transform: translate(-2px, 0); clip-path: inset(0 0 55% 0); }
@@ -627,7 +629,7 @@ function render() {
       <td class="acts"><button class="btn small gift" data-gift="${esc(u.pulse_id)}">Give coins</button>
         <button class="btn small" data-resetkey="${esc(u.pulse_id)}" title="Lets this PC sign in to Friends again (after a key mix-up)">Reset key</button>
         <button class="btn small" data-warn="${esc(u.pulse_id)}">Warn</button>
-        <button class="btn small" data-guardreset="${esc(u.pulse_id)}" title="Turns Pulse Guard (2FA) off, e.g. after a lost phone">Reset 2FA</button>
+        <button class="btn small" data-guardreset="${esc(u.pulse_id)}" title="Turns Pulse Guard off, for example after a lost phone">Reset Guard</button>
         ${u.community_banned ? `<button class="btn small" data-cunban="${esc(u.pulse_id)}">Lift community ban</button>`
                              : `<button class="btn small danger" data-cban="${esc(u.pulse_id)}">Community ban</button>`}
         ${u.banned ? `<button class="btn small" data-unban="${esc(u.pulse_id)}">Unban</button>`
@@ -649,7 +651,7 @@ async function load() {
   for (const w of (wr.data || [])) warnCount[w.pulse_id] = (warnCount[w.pulse_id] || 0) + 1;
   loadReports();
   $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
-  render();
+  if (tab === 'users') render();
   if (tab === 'points') renderPoints();
 }
 
@@ -697,7 +699,7 @@ async function start() {
   db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data } = await db.auth.getSession();
   if (data.session) showApp(data.session);
-  setInterval(() => { if (!$('appView').hidden) load(); }, 30000);
+  setInterval(() => { if (!$('appView').hidden && !document.hidden) load(); }, 30000);
 }
 
 $('loginForm').addEventListener('submit', async e => {
@@ -1049,6 +1051,7 @@ function showTab(t) {
   if (t === 'games') loadGames();
   if (t === 'themes') { loadItems(); loadMarketAdmin(); }
   if (t === 'levels') loadLevels();
+  if (t === 'users') render();
   if (t === 'updates') loadUpdates();
   if (t === 'layout') loadLayouts();
   if (t === 'maintenance') loadMaintenance();
@@ -1596,7 +1599,7 @@ async function postUpdateNews(v, at) {
     return r.error ? bad(r.error.message) : { text: 'The news post was moved to the new time.' };
   }
   try {
-    drawUpdateArt(v);
+    clearTimeout(artWait); drawUpdateArt(v); artShown = '';
     const pic = await new Promise(ok => $('uArt').toBlob(ok, 'image/jpeg', .9));
     const image_url = await storageUpload('pulse-media', `news/${Date.now()}-update.jpg`, pic, 'image/jpeg');
     const rel = releases.find(r => r.version === v), who = (await db.auth.getUser()).data.user;
@@ -1609,7 +1612,7 @@ async function postUpdateNews(v, at) {
 /* The picture: a dark forest at night with big lettering, like the cosmetics update posts. Drawn here, so it needs no files. */
 let artTurn = 0;
 function drawUpdateArt(v) {
-  const c = $('uArt'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const c = $('uArt'), W = c.width, H = c.height; let g = c.getContext('2d');
   v = v || (releases[0] || {}).version || '0.1.0';
   const patch = Number(v.split('.').pop()) || 0, HUES = [[263, 285], [205, 190], [150, 95], [345, 12], [32, 48], [228, 265]];
   const [h1, h2] = HUES[(patch + artTurn) % HUES.length];
@@ -1617,24 +1620,27 @@ function drawUpdateArt(v) {
   const glow = (x, y, r, col) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'transparent'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
   g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.fillStyle = '#03030a'; g.fillRect(0, 0, W, H);
   glow(W / 2, H * .5, 900, `hsla(${h1},70%,32%,.75)`); glow(W / 2, H * .78, 520, `hsla(${h2},60%,62%,.28)`);
+  // one blur for a whole layer: blurring every stroke by itself took 20 seconds
+  const page = g, layer = document.createElement('canvas'); layer.width = W; layer.height = H; const soft = layer.getContext('2d');
+  const stamp = blur => { g = page; g.filter = blur ? `blur(${blur}px)` : 'none'; g.drawImage(layer, 0, 0); g.filter = 'none'; soft.clearRect(0, 0, W, H); };
   const branch = (x, y, a, len, w, n) => {
     const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
     g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + (rnd() - .5) * len * .3, (y + y2) / 2, x2, y2); g.stroke();
     if (n) for (let i = 0; i < 2 + (rnd() > .6); i++) branch(x2, y2, a + (rnd() - .5) * 1.5, len * (.55 + rnd() * .25), Math.max(1, w * .62), n - 1);
   };
   for (const [count, light, blur, width] of [[16, 17, 5, 34], [11, 9, 2, 54], [7, 3, 0, 92]]) {          // far, middle and near trees
-    g.filter = blur ? `blur(${blur}px)` : 'none'; g.lineCap = 'round';
+    g = soft; g.lineCap = 'round';
     for (let i = 0; i < count; i++) {
       let x = rnd() * W; if (blur < 5 && Math.abs(x - W / 2) < W * .22) x += x < W / 2 ? -W * .24 : W * .24;       // keep the middle open
       const w = width * (.7 + rnd() * .6), lean = (rnd() - .5) * 60; g.fillStyle = g.strokeStyle = `hsl(${h1},32%,${light}%)`;
       g.beginPath(); g.moveTo(x - w * .5 + lean, -10); g.quadraticCurveTo(x - w * .4, H * .6, x - w * .95, H + 10); g.lineTo(x + w * .95, H + 10); g.quadraticCurveTo(x + w * .4, H * .6, x + w * .5 + lean, -10); g.fill();
       for (let k = 0; k < 4; k++) branch(x + lean * .6, H * (.05 + rnd() * .42), rnd() > .5 ? -.35 - rnd() * .6 : Math.PI + .35 + rnd() * .6, 70 + rnd() * 90, w * .17, 3);
     }
-    g.filter = 'none'; glow(W / 2, H * .86, 760, `hsla(${h1},55%,55%,.13)`);
+    stamp(blur); glow(W / 2, H * .86, 760, `hsla(${h1},55%,55%,.13)`);
   }
-  g.globalCompositeOperation = 'lighter'; g.filter = 'blur(26px)';                                         // smoke in the corners
+  g.globalCompositeOperation = 'lighter'; g = soft; g.globalCompositeOperation = 'lighter';                                         // smoke in the corners
   for (let i = 0; i < 46; i++) { const side = i % 2 ? 0 : W; glow(side + (rnd() - .5) * 620, H * (.72 + rnd() * .34), 60 + rnd() * 130, `hsla(${h1 + rnd() * 20},85%,55%,${.05 + rnd() * .1})`); }
-  g.filter = 'none';
+  stamp(26); soft.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 60; i++) { const x = rnd() * W, y = rnd() * H, r = 1 + rnd() * 2.6; glow(x, y, r * 7, `hsla(${h2},95%,65%,.5)`); g.fillStyle = `hsl(${h2},100%,86%)`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   g.globalCompositeOperation = 'source-over';
   const edge = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .62); edge.addColorStop(0, 'transparent'); edge.addColorStop(1, 'rgba(2,2,8,.92)'); g.fillStyle = edge; g.fillRect(0, 0, W, H);
@@ -1658,10 +1664,15 @@ function drawUpdateArt(v) {
   line('OUT NOW', 742, 58, 600, [[0, '#ffffff'], [1, '#cfd2dc']], '#1b1c28', accent);
   flare(W * .3, 722, 190); flare(W * .7, 722, 190);
 }
-let artWait = 0;
-$('uArtText').addEventListener('input', () => { clearTimeout(artWait); artWait = setTimeout(drawUpdateArt, 250); });
-$('uArtNext').addEventListener('click', () => { artTurn++; drawUpdateArt(); });
-$('uNews').addEventListener('change', () => { $('uArtRow').hidden = !$('uNews').checked; });
+let artWait = 0, artShown = '';
+function previewArt() {
+  const now = [(releases[0] || {}).version, artTurn, $('uArtText').value].join('|');
+  if (now === artShown || !$('uNews').checked) return;
+  artShown = now; clearTimeout(artWait); artWait = setTimeout(drawUpdateArt, 60);
+}
+$('uArtText').addEventListener('input', () => { clearTimeout(artWait); artWait = setTimeout(previewArt, 300); });
+$('uArtNext').addEventListener('click', () => { artTurn++; previewArt(); });
+$('uNews').addEventListener('change', () => { $('uArtRow').hidden = !$('uNews').checked; previewArt(); });
 const RELEASE_REPO = 'ivke-dev/pulse-launcher-releases';
 let releases = [], policy = {};
 async function loadUpdates() {
@@ -1680,7 +1691,7 @@ async function loadUpdates() {
   policy = Object.fromEntries(pol.data.map(r => [r.version, r]));
   releases = gh.filter(r => !r.draft && !r.prerelease && (r.assets || []).some(a => /setup\.exe$/i.test(a.name)))
                .map(r => ({ version: (r.tag_name || '').replace(/^v/i, ''), date: r.published_at, body: r.body || '' }));
-  drawUpdateArt();
+  previewArt();
   $('uList').innerHTML = releases.length ? releases.map(r => {
     const p = policy[r.version];
     const later = p && p.live_at && new Date(p.live_at) > new Date();
