@@ -107,6 +107,24 @@ tabs.forEach((t, i) => {
   });
 });
 
+/* iPhone or Android: on a phone the buttons open the app, on a computer they show how to get it */
+if ($('phone')) {
+  const ua = navigator.userAgent, mine = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : '';
+  const choose = p => {
+    document.querySelectorAll('[data-choose]').forEach(b => b.setAttribute('aria-pressed', b.dataset.choose === p));
+    document.querySelectorAll('[data-steps]').forEach(l => { l.hidden = l.dataset.steps !== p; });
+  };
+  document.querySelectorAll('[data-choose]').forEach(b => b.addEventListener('click', () => choose(b.dataset.choose)));
+  document.querySelectorAll('[data-phone]').forEach(a => a.addEventListener('click', e => {
+    if (a.dataset.phone === mine) return;
+    e.preventDefault(); choose(a.dataset.phone); $('phone').scrollIntoView();
+  }));
+  if (mine) {
+    choose(mine); document.body.classList.add('on-phone');
+    document.querySelectorAll('[data-steps] li:first-child').forEach((li, i) => { li.innerHTML = `Open the app with the button below, in <b>${i ? 'Chrome' : 'Safari'}</b>.`; });
+  }
+}
+
 /* Points: 100 for every 30 minutes */
 if ($('hours')) {
   const range = $('hours'), update = () => {
