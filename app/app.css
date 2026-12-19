@@ -41,7 +41,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .msg:empty { display: none; } .form .msg { color: #ffa3ab; }
 .note { font-size: 14px; text-align: center; margin-top: 6px; }
 .match { justify-self: center; font-size: 54px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.install { padding: 18px 20px; display: grid; gap: 10px; } .install p { color: var(--muted); }
+.install { padding: 18px 20px; display: grid; gap: 10px; } .install p { color: var(--muted); } .install .btn { color: #fff; text-decoration: none; }
 
 /* Screens */
 #app { max-width: 640px; margin: auto; padding: calc(var(--top) + 10px) 16px calc(var(--low) + 106px); }

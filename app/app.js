@@ -44,6 +44,11 @@ let drift = Number(localStorage.getItem('pulse_drift')) || 0;            // serv
 const now = () => Date.now() + drift;
 
 /* ---------- small things ---------- */
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* the Android app has no clipboard permission: the old way */ }
+  const i = document.createElement('textarea'); i.value = t; i.readOnly = true; i.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(i); i.select();
+  const ok = document.execCommand('copy'); i.remove(); return ok;
+}
 let toastWait;
 function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastWait); toastWait = setTimeout(() => { $('toast').hidden = true; }, 3500); }
 const shown = {};
@@ -83,15 +88,14 @@ function sheet(title, text, inner, go, run) {
 /* ---------- signing in ---------- */
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-let installer = null, waiting = 0;
+const inApp = /PulseApp\//.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+let waiting = 0;
 function installBox() {
-  const box = $('install'); box.hidden = installed || (!ios && !installer);
-  if (box.hidden) return;
-  box.innerHTML = ios ? '<b>Put Pulse on your home screen first</b><p>In Safari tap Share, then “Add to Home Screen”, and open Pulse from there. Pulse Guard only works in the installed app on an iPhone.</p>'
-    : '<b>Install Pulse on this phone</b><button class="btn" type="button" id="doInstall">Install</button>';
-  if (!ios) $('doInstall').onclick = async () => { installer.prompt(); await installer.userChoice; installer = null; installBox(); };
+  const box = $('install'); box.hidden = installed || inApp || (!ios && !android);
+  if (!box.hidden) box.innerHTML = ios ? '<b>Put Pulse on your home screen first</b><p>In Safari tap Share, then “Add to Home Screen”, and open Pulse from there. Pulse Guard only works in the installed app on an iPhone.</p>'
+    : '<b>Get the Pulse app</b><p>Download it, open the file and allow the install. Then sign in there.</p><a class="btn" href="../Pulse.apk" download>Download for Android</a>';
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; installBox(); });
+addEventListener('beforeinstallprompt', e => e.preventDefault());            // the real app is better than a shortcut
 function showLogin(msg) {
   waiting++; $('app').hidden = $('bar').hidden = $('chat').hidden = true; $('login').hidden = false; $('loginForm').hidden = false; $('waitForm').hidden = true; $('loginMsg').textContent = msg || ''; installBox();
 }
@@ -230,7 +234,7 @@ $('v-guard').addEventListener('click', async e => {
     toast(r.result === 'ok' ? (yes ? 'Approved' : 'Declined. If that was not you, change your password.') : why(r));
     if (home && r.result !== 'offline') home.asks = home.asks.filter(x => x.id !== id); delete shown['v-guard']; draw(); return;
   }
-  if (e.target.closest('#copyCode')) { try { await navigator.clipboard.writeText($('code').textContent); toast('Code copied'); } catch (x) { toast('Could not copy. Type it instead.'); } }
+  if (e.target.closest('#copyCode')) { toast(await copy($('code').textContent) ? 'Code copied' : 'Could not copy. Type it instead.'); }
   if (e.target.closest('#turnOn')) turnOn();
 });
 const answer = async (id, yes) => ask('pulse_phone_answer', { p_ask: id, p_ok: yes, p_sig: await signature(`answer:${id}:${yes ? 'yes' : 'no'}`) });

@@ -107,22 +107,19 @@ tabs.forEach((t, i) => {
   });
 });
 
-/* iPhone or Android: on a phone the buttons open the app, on a computer they show how to get it */
+/* iPhone or Android: the chosen side opens. On a phone the buttons at the top go straight to the app */
 if ($('phone')) {
   const ua = navigator.userAgent, mine = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : '';
-  const choose = p => {
-    document.querySelectorAll('[data-choose]').forEach(b => b.setAttribute('aria-pressed', b.dataset.choose === p));
-    document.querySelectorAll('[data-steps]').forEach(l => { l.hidden = l.dataset.steps !== p; });
-  };
+  const choose = p => document.querySelectorAll('[data-side]').forEach(el => {
+    const on = el.dataset.side === p;
+    el.classList.toggle('on', on); el.querySelector('.how').inert = !on; el.querySelector('[data-choose]').setAttribute('aria-expanded', on);
+  });
   document.querySelectorAll('[data-choose]').forEach(b => b.addEventListener('click', () => choose(b.dataset.choose)));
   document.querySelectorAll('[data-phone]').forEach(a => a.addEventListener('click', e => {
     if (a.dataset.phone === mine) return;
-    e.preventDefault(); choose(a.dataset.phone); $('phone').scrollIntoView();
+    e.preventDefault(); choose(a.dataset.phone); document.querySelector('.pick').scrollIntoView({ block: 'center' });
   }));
-  if (mine) {
-    choose(mine); document.body.classList.add('on-phone');
-    document.querySelectorAll('[data-steps] li:first-child').forEach((li, i) => { li.innerHTML = `Open the app with the button below, in <b>${i ? 'Chrome' : 'Safari'}</b>.`; });
-  }
+  if (mine) { choose(mine); document.body.classList.add('on-phone'); }
 }
 
 /* Points: 100 for every 30 minutes */
