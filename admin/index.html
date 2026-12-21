@@ -231,6 +231,10 @@ html.lg .btn.gift { --lg-tint: rgba(61,139,253,.4); }
 .bp-tile img { width: 64px; height: 48px; object-fit: contain; } .bp-tile small { font-size: 11px; }
 .bp-tile.on { opacity: 1; border-color: #34d399; background: rgba(52,211,153,.1); } .bp-tile:hover { opacity: 1; }
 .soon-box b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+.crash { border-top: 1px solid rgba(255,255,255,.08); padding: 12px 2px; }
+#tab-crashes .reason { max-width: none; } #tab-crashes p.reason { margin-bottom: 12px; }
+.crash summary { cursor: pointer; } .crash summary b { overflow-wrap: anywhere; } .crash summary .reason { display: block; margin: 4px 0 0 16px; }
+.crash pre { margin: 10px 0; padding: 12px; max-height: 340px; overflow: auto; font: 12px/1.5 Consolas, monospace; background: rgba(0,0,0,.35); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -262,6 +266,7 @@ html.lg .btn.gift { --lg-tint: rgba(61,139,253,.4); }
       <button data-tab="themes">Themes</button>
       <button data-tab="levels">Levels</button>
       <button data-tab="updates">Updates</button>
+      <button data-tab="crashes">Crashes <span class="chip ban" id="crCount" hidden></span></button>
       <button data-tab="layout">Layout</button>
       <button data-tab="maintenance">Maintenance</button>
     </nav>
@@ -558,6 +563,16 @@ html.lg .btn.gift { --lg-tint: rgba(61,139,253,.4); }
       <p class="reason">Click a badge to give it; click a highlighted one to take it away. XP changes right away.</p>
       <div id="bpBody"></div></div></div>
 
+    <!-- Crashes: sent by Pulse 0.1.20 and newer -->
+    <section id="tab-crashes" hidden>
+      <div class="card">
+        <div class="bar" style="margin-bottom:6px"><h3 style="font-family:'Space Grotesk',sans-serif">Crashes</h3>
+          <div class="filters" id="crFilter" style="margin-left:auto"><button class="on" data-cf="open">Open</button><button data-cf="all">All</button></div></div>
+        <p class="reason">The same crash in the same version is one line. Reports have no player name or Pulse ID.</p>
+        <div id="crList"><div class="empty">Loading…</div></div>
+      </div>
+    </section>
+
     <!-- Users -->
     <section id="tab-users">
     <div class="card" id="reportsCard" style="margin-bottom:18px">
@@ -650,6 +665,7 @@ async function load() {
   warnCount = {};
   for (const w of (wr.data || [])) warnCount[w.pulse_id] = (warnCount[w.pulse_id] || 0) + 1;
   loadReports();
+  loadCrashes();
   $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
   if (tab === 'users') render();
   if (tab === 'points') renderPoints();
@@ -1039,12 +1055,47 @@ $('lRows').addEventListener('click', async e => {
   await load(); loadLevels();
 });
 
+/* ---------- Crashes ---------- */
+let crashFilter = 'open', crashes = [];
+const crashOpen = new Set();
+async function loadCrashes() {
+  let q = db.from('pulse_crashes').select('*, pulse_crash_pcs(count)').order('last_at', { ascending: false }).limit(200);
+  if (crashFilter === 'open') q = q.eq('fixed', false);
+  const { data, error } = await q;
+  if (error) { $('crList').innerHTML = `<div class="empty">${/pulse_crash/.test(error.message) ? 'Run supabase/025_deals_blocks_crashes.sql in the Supabase SQL Editor first.' : esc(error.message)}</div>`; return; }
+  crashes = data;
+  const open = data.filter(c => !c.fixed).length;
+  $('crCount').hidden = !open; $('crCount').textContent = open;
+  $('crList').innerHTML = data.map(c => {
+    const pcs = ((c.pulse_crash_pcs || [])[0] || {}).count || 0;
+    return `<details class="crash" data-cid="${c.id}" ${crashOpen.has(String(c.id)) ? 'open' : ''}><summary><b>${esc(c.message)}</b>
+      <span class="reason">${esc({ hard: 'Pulse closed by itself', page: 'Error in the page', launcher: 'Error in the launcher' }[c.kind])} · Pulse ${esc(c.version)} · ${c.times}× on ${pcs} ${pcs === 1 ? 'PC' : 'PCs'} · last ${esc(ago(c.last_at))}${c.fixed ? ' · <span class="chip ok">Fixed</span>' : ''}</span></summary>
+      <pre>${esc(c.stack || 'No details.')}</pre><div class="reason">${esc(c.windows)} · first seen ${esc(new Date(c.first_at).toLocaleString())}</div>
+      <div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn small" data-ccopy="${c.id}">Copy</button><button class="btn small" data-cfix="${c.id}">${c.fixed ? 'Open again' : 'Mark as fixed'}</button>
+        <button class="btn small danger" data-cdel="${c.id}">Delete</button></div></details>`;
+  }).join('') || '<div class="empty">No crashes. 🎉</div>';
+}
+$('crList').addEventListener('toggle', e => { const d = e.target.closest('[data-cid]'); if (d) crashOpen[d.open ? 'add' : 'delete'](d.dataset.cid); }, true);
+$('crList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ccopy],[data-cfix],[data-cdel]'); if (!b) return;
+  const c = crashes.find(x => String(x.id) === (b.dataset.ccopy || b.dataset.cfix || b.dataset.cdel)); if (!c) return;
+  if (b.dataset.ccopy) { await navigator.clipboard.writeText(`Pulse ${c.version} (${c.kind}) ${c.windows}\n${c.message}\n\n${c.stack}`); b.textContent = 'Copied'; return; }
+  if (b.dataset.cdel && !confirm('Delete this crash?')) return;
+  const { error } = b.dataset.cfix ? await db.from('pulse_crashes').update({ fixed: !c.fixed }).eq('id', c.id) : await db.from('pulse_crashes').delete().eq('id', c.id);
+  if (error) alert(error.message);
+  loadCrashes();
+});
+$('crFilter').addEventListener('click', e => {
+  const b = e.target.closest('[data-cf]'); if (!b) return;
+  crashFilter = b.dataset.cf; document.querySelectorAll('#crFilter button').forEach(x => x.classList.toggle('on', x === b)); loadCrashes();
+});
+
 /* ---------- Tabs ---------- */
 let tab = 'users';
 function showTab(t) {
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels', 'updates', 'layout', 'maintenance']) $('tab-' + id).hidden = id !== t;
+  for (const id of ['points', 'games', 'news', 'users', 'themes', 'levels', 'updates', 'crashes', 'layout', 'maintenance']) $('tab-' + id).hidden = id !== t;
   try { localStorage.setItem('pulse_admin_tab', t); } catch (e) {}
   if (t === 'news') loadNews();
   if (t === 'points') { renderPoints(); Promise.all([loadGames(), loadItems()]).then(() => { fillStyles(); codeKindUI(); loadCodes(); }); }
@@ -1053,6 +1104,7 @@ function showTab(t) {
   if (t === 'levels') loadLevels();
   if (t === 'users') render();
   if (t === 'updates') loadUpdates();
+  if (t === 'crashes') loadCrashes();
   if (t === 'layout') loadLayouts();
   if (t === 'maintenance') loadMaintenance();
 }
@@ -1472,7 +1524,7 @@ async function loadItems() {
   $('iList').innerHTML = items.map(i => `<div class="post">
       <div class="thumb${i.kind === 'frame' ? ' frame' : ''}" style="${i.kind === 'namestyle' ? '' : i.kind === 'skin' && !i.image_url ? `background:linear-gradient(135deg, ${esc((i.data || {}).accent || '#7c5cff')}, ${esc((i.data || {}).accent2 || '#22d3ee')})` : `background-image:url('${esc(i.image_url)}')`}">${i.kind === 'namestyle' ? madeName('Name', i.data) : ''}</div>
       <div><b>${esc(i.name)}</b><p>${esc(i.description)}</p>
-        <div class="meta">${{ frame: 'Avatar frame', avatar: 'Animated avatar', miniprofile: 'Mini profile', skin: 'Launcher theme', namestyle: 'Name style' }[i.kind] || 'Profile background'} · ⚡ ${Number(i.price_points).toLocaleString()} · ${i.published ? '<span class="chip ok">In shop</span>' : i.kind === 'namestyle' ? '<span class="chip soon">Only with a code</span>' : '<span class="chip ban">Hidden</span>'}</div></div>
+        <div class="meta">${{ frame: 'Avatar frame', avatar: 'Animated avatar', miniprofile: 'Mini profile', skin: 'Launcher theme', namestyle: 'Name style' }[i.kind] || 'Profile background'} · ⚡ ${Number(i.price_points).toLocaleString()} · ${i.available_until ? (new Date(i.available_until) > new Date() && i.published ? `<span class="chip ok">In shop until ${esc(new Date(i.available_until).toLocaleDateString())}</span>` : '<span class="chip ban">Not in shop</span>') : i.published ? '<span class="chip ok">In shop</span>' : i.kind === 'namestyle' ? '<span class="chip soon">Only with a code</span>' : '<span class="chip ban">Hidden</span>'}</div></div>
       <div class="acts">${i.kind === 'namestyle' ? `<button class="btn small" data-icode="${i.id}">Make a code</button>` : ''}<button class="btn small" data-ipub="${i.id}">${i.published ? 'Hide' : 'Show'}</button>
         <button class="btn small danger" data-idel="${i.id}">Delete</button></div></div>`).join('')
     || '<div class="empty">Nothing uploaded yet.</div>';
